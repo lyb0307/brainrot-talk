@@ -43,6 +43,7 @@ def parse_text_to_rich_text_elements(text: str) -> List[dict]:
     Parse plain text with Slack mrkdwn and markdown formatting into rich text elements.
 
     Handles:
+    - Slack emojis: :emoji_name:
     - User mentions: <@U123|username> or <@U123>
     - Channel mentions: <#C123|channel-name> or <#C123>
     - Links: <https://example.com|text> or <https://example.com>
@@ -58,8 +59,8 @@ def parse_text_to_rich_text_elements(text: str) -> List[dict]:
     elements = []
 
     # Combined pattern to match all special formatting
-    # Priority order: code (backticks), then Slack special elements, then markdown formatting
-    pattern = r'(`[^`]+`)|(<(?:!(?:everyone|channel|here)|@U[A-Z0-9]+|#C[A-Z0-9]+|https?://[^|>]+)(?:\|([^>]+))?>)|(\*[^*]+\*)|(_[^_]+_)|(~[^~]+~)'
+    # Priority order: code (backticks), then Slack special elements, then emojis, then markdown formatting
+    pattern = r'(`[^`]+`)|(<(?:!(?:everyone|channel|here)|@U[A-Z0-9]+|#C[A-Z0-9]+|https?://[^|>]+)(?:\|([^>]+))?>)|(:[a-zA-Z0-9_+-]+:)|(\*[^*]+\*)|(_[^_]+_)|(~[^~]+~)'
 
     last_end = 0
 
@@ -109,16 +110,20 @@ def parse_text_to_rich_text_elements(text: str) -> List[dict]:
                     # Plain URL
                     elements.append({"type": "link", "url": identifier})
 
-        elif match.group(4):  # Bold: *text*
-            bold_text = match.group(4)[1:-1]  # Remove asterisks
+        elif match.group(4):  # Emoji: :emoji_name:
+            emoji_text = match.group(4)[1:-1]  # Remove colons
+            elements.append({"type": "emoji", "name": emoji_text})
+
+        elif match.group(5):  # Bold: *text*
+            bold_text = match.group(5)[1:-1]  # Remove asterisks
             elements.append({"type": "text", "text": bold_text, "style": {"bold": True}})
 
-        elif match.group(5):  # Italic: _text_
-            italic_text = match.group(5)[1:-1]  # Remove underscores
+        elif match.group(6):  # Italic: _text_
+            italic_text = match.group(6)[1:-1]  # Remove underscores
             elements.append({"type": "text", "text": italic_text, "style": {"italic": True}})
 
-        elif match.group(6):  # Strikethrough: ~text~
-            strike_text = match.group(6)[1:-1]  # Remove tildes
+        elif match.group(7):  # Strikethrough: ~text~
+            strike_text = match.group(7)[1:-1]  # Remove tildes
             elements.append({"type": "text", "text": strike_text, "style": {"strike": True}})
 
         last_end = match.end()

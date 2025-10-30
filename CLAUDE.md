@@ -171,6 +171,9 @@ anonymous-bot/
 - `audit_log()`: Logs all actions to stdout for auditing
 - `send_ephemeral_error()`: Send ephemeral error messages with error handling
 - `parse_text_to_rich_text_elements()`: Parse mrkdwn/markdown to rich text elements
+  - Handles Slack emojis (`:emoji_name:`), user/channel mentions, links, special mentions, and markdown formatting
+  - Converts plain text with formatting into rich text elements for Slack API
+  - Pattern: `(:[a-zA-Z0-9_+-]+:)` matches emoji names and converts to `{"type": "emoji", "name": "emoji_name"}`
 
 **src/message_posting.py** - Core message posting
 - `fetch_thread_participants()`: Fetch participants from message metadata, restore character assignments
@@ -275,9 +278,11 @@ The anonymous reply modal supports rich text formatting:
 - Bulleted and numbered lists
 - Code blocks and inline code
 - Links and mentions
-- Emojis
+- Emojis (both standard Slack emojis and custom workspace emojis using `:emoji_name:` syntax)
 
 This applies to all three reply methods (slash command modal, button modal, and shortcut modal).
+
+**Note**: User-typed Slack emojis in slash commands are parsed by `parse_text_to_rich_text_elements()` which converts `:emoji_name:` syntax into proper rich text emoji elements. This ensures emojis render correctly in anonymous messages.
 
 ### Required Slack Scopes
 **Bot Token Scopes:**

@@ -1,0 +1,24 @@
+# Configuration for Brainrot Talk Slack Bot
+
+# Bot display name
+bot_name: "Brainrot Talk"
+
+# List of channel IDs where /brainrot command is allowed
+# To get channel ID: Right-click channel -> View channel details -> Copy channel ID
+# Example: ["C01234ABCDE", "C56789FGHIJ"]
+allowed_channels:
+  - "YOUR_CHANNEL_ID_HERE"
+
+# Channel ID where DMs to the bot will be forwarded
+# This should be a single channel ID
+dm_forward_channel: "YOUR_CHANNEL_ID_HERE"
+
+# Fixed character assignments for specific users
+# These users will ALWAYS get their assigned character across all threads
+# Reserved characters cannot be randomly assigned to other users
+# To get user ID: Right-click user -> View profile -> More -> Copy member ID
+# Example:
+#   U07DUU57KBK: "Tralalero Tralala"
+#   U01234ABCDE: "Anpali Babbel"
+fixed_character_assignments:
+  # U07DUU57KBK: "Tralalero Tralala"
